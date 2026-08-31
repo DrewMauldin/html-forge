@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18140f">
+  <meta name="description" content="A private-by-default visual editor for HTML slide decks. Open a file, edit it locally, and save a clean copy.">
+  <title>HTML Forge - Visual slide editor</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink-0: #100e0b;
+      --ink-1: #18140f;
+      --ink-2: #211b14;
+      --ink-3: #2b231a;
+      --line: #3a3024;
+      --line-soft: #2d251c;
+      --paper: #f5f0e6;
+      --paper-2: #fffaf0;
+      --cream: #fff8e8;
+      --text: #f8f1e4;
+      --muted: #b7aa96;
+      --faint: #817663;
+      --amber: #f4b247;
+      --amber-strong: #e89821;
+      --ember: #ff7956;
+      --cyan: #62d7de;
+      --green: #55d69e;
+      --red: #ff837a;
+      --focus: #ffe09a;
+      --shadow: 0 24px 60px rgb(0 0 0 / 35%);
+      --radius-sm: 7px;
+      --radius: 11px;
+      --radius-lg: 17px;
+      --ui: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    html { background: var(--ink-0); }
+    body {
+      min-width: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 14% -10%, rgb(244 178 71 / 10%), transparent 32rem),
+        radial-gradient(circle at 92% 108%, rgb(255 121 86 / 7%), transparent 28rem),
+        var(--ink-1);
+      color: var(--text);
+      font-family: var(--ui);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+    button, label[for="file-input"] { -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: fixed;
+      z-index: 1000;
+      top: 0.75rem;
+      left: 0.75rem;
+      translate: 0 -200%;
+      border-radius: var(--radius-sm);
+      background: var(--cream);
+      color: #2c1c08;
+      padding: 0.65rem 0.8rem;
+      font-weight: 750;
+      transition: translate 120ms ease;
+    }
+    .skip-link:focus { translate: 0; }
+
+    .app {
+      display: grid;
+      grid-template-rows: 62px minmax(0, 1fr) 29px;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      min-width: 0;
+      border-bottom: 1px solid var(--line);
+      background: rgb(24 20 15 / 94%);
+      box-shadow: 0 8px 32px rgb(0 0 0 / 18%);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 205px;
+      height: 100%;
+      padding: 0 1rem;
+      border-right: 1px solid var(--line-soft);
+      text-decoration: none;
+      color: inherit;
+      user-select: none;
+    }
+
+    .brand-mark {
+      position: relative;
+      display: grid;
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgb(255 224 154 / 36%);
+      border-radius: 10px 10px 10px 4px;
+      background: linear-gradient(145deg, #ff835e, #f1a52d 74%);
+      box-shadow: 0 8px 22px rgb(232 152 33 / 18%), inset 0 1px rgb(255 255 255 / 28%);
+      color: #2d1903;
+      font: 800 0.78rem/1 var(--mono);
+      letter-spacing: -0.08em;
+    }
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: auto -8px -10px auto;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgb(255 248 232 / 26%);
+    }
+    .brand-copy { min-width: 0; }
+    .brand-name { display: block; font-weight: 780; letter-spacing: -0.025em; }
+    .brand-name em { color: var(--amber); font-style: normal; }
+    .brand-tagline {
+      display: block;
+      margin-top: 0.12rem;
+      color: var(--faint);
+      font: 650 0.58rem/1 var(--mono);
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .toolbar-scroll {
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .toolbar-scroll::-webkit-scrollbar { display: none; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      width: max-content;
+      min-width: 100%;
+      height: 61px;
+      padding: 0 0.75rem;
+    }
+    .toolbar-spacer { flex: 1 1 1.25rem; min-width: 0.35rem; }
+    .tool-divider { width: 1px; height: 26px; margin: 0 0.18rem; background: var(--line-soft); }
+
+    .btn, .seg-btn, .icon-btn, .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 720;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 120ms ease, background 120ms ease, border-color 120ms ease, translate 120ms ease;
+    }
+    .btn { gap: 0.45rem; padding: 0.55rem 0.72rem; border-color: var(--line); background: var(--ink-2); color: var(--text); }
+    .btn:hover, .icon-btn:hover { border-color: #55442f; background: var(--ink-3); color: var(--cream); }
+    .btn:active, .seg-btn:active, .icon-btn:active, .mode-btn:active { translate: 0 1px; }
+    .btn:disabled, .icon-btn:disabled { opacity: 0.34; cursor: not-allowed; }
+    .btn-primary {
+      border-color: #d89428;
+      background: linear-gradient(180deg, #f8be58, #e99a29);
+      box-shadow: inset 0 1px rgb(255 255 255 / 32%);
+      color: #2b1a05;
+    }
+    .btn-primary:hover { border-color: #ffc96c; background: linear-gradient(180deg, #ffca70, #efa435); color: #241302; }
+    .btn-quiet { background: transparent; }
+    .icon-btn { width: 34px; padding: 0; border-color: var(--line-soft); background: rgb(255 255 255 / 1.5%); }
+    .icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    .segmented, .mode-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--line-soft);
+      border-radius: 9px;
+      background: #14110d;
+    }
+    .seg-btn, .mode-btn { min-height: 28px; padding: 0.42rem 0.58rem; }
+    .seg-btn[aria-pressed="true"], .mode-btn[aria-pressed="true"] {
+      background: var(--ink-3);
+      box-shadow: 0 1px 0 rgb(255 255 255 / 5%);
+      color: var(--cream);
+    }
+    .mode-btn[aria-pressed="true"] { background: var(--amber); color: #281704; }
+    .mode-btn { gap: 0.36rem; }
+
+    .mobile-only { display: none; }
+
+    .workbench {
+      position: relative;
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr) 316px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .slide-rail, .inspector {
+      min-width: 0;
+      min-height: 0;
+      background: rgb(30 25 19 / 88%);
+      backdrop-filter: blur(14px);
+    }
+    .slide-rail { border-right: 1px solid var(--line); }
+    .inspector { border-left: 1px solid var(--line); }
+
+    .rail-head, .inspector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 46px;
+      padding: 0 0.85rem;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .rail-title, .inspector-title {
+      margin: 0;
+      color: var(--muted);
+      font: 760 0.64rem/1 var(--mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .rail-count {
+      min-width: 1.5rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.18rem 0.38rem;
+      color: var(--faint);
+      font: 700 0.6rem/1 var(--mono);
+      text-align: center;
+    }
+
+    .file-card {
+      margin: 0.75rem;
+      padding: 0.7rem;
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgb(255 255 255 / 3%), transparent);
+    }
+    .file-card-label { color: var(--faint); font: 660 0.58rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+    .file-card-name { display: block; overflow: hidden; margin-top: 0.45rem; color: var(--text); font-size: 0.76rem; font-weight: 680; text-overflow: ellipsis; white-space: nowrap; }
+    .file-card-meta { margin-top: 0.26rem; color: var(--faint); font-size: 0.66rem; }
+
+    .slide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-height: 0;
+      max-height: calc(100% - 122px);
+      overflow-y: auto;
+      margin: 0;
+      padding: 0 0.65rem 1rem;
+      list-style: none;
+      scrollbar-color: #473a2b transparent;
+      scrollbar-width: thin;
+    }
+    .slide-list-empty { padding: 1.4rem 0.5rem; color: var(--faint); font-size: 0.73rem; line-height: 1.55; text-align: center; }
+    .slide-item { min-width: 0; }
+    .slide-button {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 0.55rem;
+      width: 100%;
+      min-width: 0;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      padding: 0.55rem;
+      color: var(--muted);
+      text-align: left;
+      cursor: pointer;
+    }
+    .slide-button:hover { border-color: var(--line-soft); background: rgb(255 255 255 / 2%); color: var(--text); }
+    .slide-button[aria-current="true"] { border-color: #614a26; background: rgb(244 178 71 / 10%); color: var(--cream); }
+    .slide-number {
+      display: grid;
+      width: 28px;
+      height: 24px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--faint);
+      font: 700 0.6rem/1 var(--mono);
+    }
+    .slide-button[aria-current="true"] .slide-number { border-color: var(--amber-strong); background: var(--amber); color: #2a1702; }
+    .slide-copy { min-width: 0; }
+    .slide-name { display: block; overflow: hidden; font-size: 0.71rem; font-weight: 680; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+    .slide-kind { display: block; margin-top: 0.2rem; color: var(--faint); font: 580 0.57rem/1 var(--mono); text-transform: uppercase; }
+
+    .editor {
+      display: grid;
+      grid-template-rows: 46px minmax(0, 1fr);
+      min-width: 0;
+      min-height: 0;
+      background: #0f0d0a;
+    }
+    .editor-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+      padding: 0 0.8rem;
+      border-bottom: 1px solid var(--line-soft);
+      background: rgb(21 18 14 / 95%);
+    }
+    .view-label { display: flex; align-items: center; gap: 0.45rem; color: var(--muted); font: 680 0.61rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+    .view-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px rgb(244 178 71 / 9%); }
+    .editor-bar-spacer { flex: 1; min-width: 0; }
+    .canvas-size { color: var(--faint); font: 600 0.6rem/1 var(--mono); }
+
+    .stage {
+      position: relative;
+      display: grid;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .preview-pane, .code-pane {
+      grid-area: 1 / 1;
+      min-width: 0;
+      min-height: 0;
+    }
+    .preview-pane {
+      position: relative;
+      overflow: auto;
+      background:
+        linear-gradient(90deg, rgb(255 255 255 / 2%) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(rgb(255 255 255 / 2%) 1px, transparent 1px) 0 0 / 24px 24px,
+        #11100d;
+      scrollbar-color: #473a2b #15120e;
+      scrollbar-width: thin;
+    }
+    .preview-center {
+      display: flex;
+      min-width: 100%;
+      min-height: 100%;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2.25rem;
+    }
+    .canvas-frame-wrap {
+      position: relative;
+      flex: 0 0 auto;
+      width: min(100%, 960px);
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 1px solid #453a2d;
+      border-radius: 5px;
+      background: var(--paper);
+      box-shadow: var(--shadow), 0 0 0 1px rgb(255 255 255 / 3%);
+    }
+    #editor-frame { width: 100%; height: 100%; border: 0; background: white; }
+
+    .empty-state {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      padding: 2rem;
+      background:
+        radial-gradient(circle at 50% 44%, rgb(244 178 71 / 10%), transparent 24rem),
+        linear-gradient(90deg, rgb(255 255 255 / 2%) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(rgb(255 255 255 / 2%) 1px, transparent 1px) 0 0 / 24px 24px,
+        #11100d;
+    }
+    .empty-card {
+      width: min(100%, 570px);
+      border: 1px solid #473a2b;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(145deg, rgb(43 35 26 / 96%), rgb(27 23 18 / 98%));
+      box-shadow: 0 28px 80px rgb(0 0 0 / 34%);
+      padding: clamp(1.35rem, 4vw, 2.65rem);
+      text-align: left;
+    }
+    .empty-eyebrow { display: flex; align-items: center; gap: 0.55rem; margin: 0 0 1rem; color: var(--amber); font: 720 0.65rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+    .empty-eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--amber); }
+    .empty-card h1 { max-width: 450px; margin: 0; color: var(--cream); font-size: clamp(1.85rem, 5vw, 3.35rem); font-weight: 760; letter-spacing: -0.055em; line-height: 0.98; }
+    .empty-card .lead { max-width: 470px; margin: 1rem 0 0; color: var(--muted); font-size: 0.92rem; line-height: 1.65; }
+    .empty-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; margin-top: 1.45rem; }
+    .privacy-note { display: flex; align-items: flex-start; gap: 0.55rem; margin: 1.3rem 0 0; color: var(--faint); font-size: 0.68rem; line-height: 1.5; }
+    .privacy-note .icon { flex: 0 0 auto; margin-top: 0.08rem; color: var(--green); }
+    .drop-note { margin: 0.85rem 0 0; color: var(--faint); font: 600 0.64rem/1.4 var(--mono); }
+    .empty-state.is-dragging .empty-card { border-color: var(--amber); box-shadow: 0 28px 80px rgb(0 0 0 / 34%), 0 0 0 4px rgb(244 178 71 / 10%); }
+
+    .code-pane { display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #0b0a08; }
+    .code-pane[hidden] { display: none; }
+    #source-code {
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      resize: none;
+      border: 0;
+      outline: 0;
+      background:
+        linear-gradient(90deg, transparent 3.2rem, rgb(255 255 255 / 3%) 3.2rem, rgb(255 255 255 / 3%) calc(3.2rem + 1px), transparent calc(3.2rem + 1px)),
+        #0c0b09;
+      color: #e8dfd0;
+      padding: 1.15rem 1.35rem 1.15rem 4rem;
+      font: 500 0.75rem/1.7 var(--mono);
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+      caret-color: var(--amber);
+    }
+    #source-code:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+    .code-actions { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.75rem; border-top: 1px solid var(--line-soft); background: var(--ink-2); }
+    .code-hint { color: var(--faint); font-size: 0.67rem; }
+
+    .inspector-body { height: calc(100% - 46px); overflow-y: auto; scrollbar-color: #473a2b transparent; scrollbar-width: thin; }
+    .inspector-empty { display: grid; min-height: 100%; place-items: center; padding: 2rem 1.25rem; color: var(--faint); text-align: center; }
+    .inspector-empty-art { display: grid; width: 58px; height: 58px; place-items: center; margin: 0 auto 1rem; border: 1px solid var(--line); border-radius: 50%; color: var(--amber); font: 600 1.1rem/1 var(--mono); }
+    .inspector-empty p { max-width: 220px; margin: 0; font-size: 0.76rem; line-height: 1.6; }
+    .selection-chip { display: inline-flex; max-width: 150px; overflow: hidden; border: 1px solid #59462d; border-radius: 6px; background: rgb(244 178 71 / 8%); padding: 0.28rem 0.5rem; color: var(--amber); font: 650 0.62rem/1 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+
+    .statusbar {
+      position: relative;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+      padding: 0 0.8rem;
+      border-top: 1px solid var(--line);
+      background: #15120e;
+      color: var(--faint);
+      font: 600 0.59rem/1 var(--mono);
+    }
+    .status-spacer { flex: 1; min-width: 0; }
+    .status-selection { overflow: hidden; color: var(--cyan); text-overflow: ellipsis; white-space: nowrap; }
+    #save-state[data-dirty="true"] { color: var(--ember); }
+    .runtime-state { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+    .runtime-state::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+
+    .recovery-banner {
+      position: fixed;
+      z-index: 120;
+      left: 50%;
+      bottom: 2.7rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: min(calc(100% - 1.5rem), 620px);
+      translate: -50% 0;
+      border: 1px solid #72572e;
+      border-radius: var(--radius);
+      background: #2b2217;
+      box-shadow: 0 18px 48px rgb(0 0 0 / 42%);
+      padding: 0.7rem;
+    }
+    .recovery-copy { flex: 1; min-width: 0; }
+    .recovery-copy strong { display: block; font-size: 0.78rem; }
+    .recovery-copy span { display: block; overflow: hidden; margin-top: 0.18rem; color: var(--muted); font-size: 0.68rem; text-overflow: ellipsis; white-space: nowrap; }
+
+    dialog {
+      width: min(calc(100% - 2rem), 650px);
+      max-height: min(84vh, 760px);
+      overflow: hidden;
+      border: 1px solid #53432f;
+      border-radius: var(--radius-lg);
+      background: var(--ink-2);
+      box-shadow: 0 36px 100px rgb(0 0 0 / 62%);
+      color: var(--text);
+      padding: 0;
+    }
+    dialog::backdrop { background: rgb(6 5 4 / 74%); backdrop-filter: blur(8px); }
+    .dialog-shell { display: grid; grid-template-rows: auto minmax(0, 1fr); max-height: min(84vh, 760px); }
+    .dialog-head { display: flex; align-items: center; gap: 0.75rem; min-height: 58px; padding: 0 0.9rem 0 1.15rem; border-bottom: 1px solid var(--line); }
+    .dialog-head-copy { flex: 1; min-width: 0; }
+    .dialog-head h2 { margin: 0; font-size: 1rem; letter-spacing: -0.02em; }
+    .dialog-head p { margin: 0.22rem 0 0; color: var(--faint); font-size: 0.67rem; }
+    .dialog-body { overflow-y: auto; padding: 1.15rem; color: var(--muted); font-size: 0.8rem; line-height: 1.62; }
+    .dialog-body h3 { margin: 1.3rem 0 0.45rem; color: var(--amber); font: 720 0.65rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+    .dialog-body h3:first-child { margin-top: 0; }
+    .dialog-body p { margin: 0.4rem 0; }
+    .dialog-body ul { margin: 0.45rem 0; padding-left: 1.2rem; }
+    .dialog-body li { margin: 0.32rem 0; }
+    kbd { display: inline-block; border: 1px solid var(--line); border-bottom-color: #5b4933; border-radius: 5px; background: #17130f; padding: 0.1rem 0.35rem; color: var(--text); font: 600 0.65rem/1.35 var(--mono); }
+
+    #run-dialog { width: min(calc(100% - 2rem), 1160px); height: min(88vh, 800px); max-height: 88vh; }
+    #run-dialog .dialog-shell { height: 100%; max-height: none; }
+    .run-stage { min-height: 0; background: #0b0a08; padding: 0.8rem; }
+    #run-frame { width: 100%; height: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm); background: white; }
+
+    .drawer-backdrop { display: none; }
+
+    @media (max-width: 1180px) {
+      .workbench { grid-template-columns: 208px minmax(0, 1fr); }
+      .inspector {
+        position: absolute;
+        z-index: 70;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(316px, calc(100% - 2.5rem));
+        translate: 100% 0;
+        box-shadow: -24px 0 60px rgb(0 0 0 / 34%);
+        transition: translate 160ms ease;
+      }
+      .inspector.is-open { translate: 0; }
+      .drawer-backdrop.is-open { display: block; position: absolute; z-index: 60; inset: 0; border: 0; background: rgb(5 4 3 / 46%); }
+    }
+
+    @media (max-width: 880px) {
+      .brand { min-width: auto; padding-inline: 0.75rem; }
+      .brand-copy { display: none; }
+      .tool-label { display: none; }
+      .btn { padding-inline: 0.58rem; }
+    }
+
+    @media (max-width: 720px) {
+      .app { grid-template-rows: 58px minmax(0, 1fr) 29px; }
+      .brand { height: 58px; }
+      .toolbar { height: 57px; padding-inline: 0.5rem; }
+      .mobile-only { display: inline-flex; }
+      .desktop-optional { display: none; }
+      .workbench { display: block; }
+      .editor { width: 100%; height: 100%; }
+      .slide-rail {
+        position: absolute;
+        z-index: 70;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: min(248px, calc(100% - 2.5rem));
+        translate: -100% 0;
+        box-shadow: 24px 0 60px rgb(0 0 0 / 34%);
+        transition: translate 160ms ease;
+      }
+      .slide-rail.is-open { translate: 0; }
+      .preview-center { padding: 1rem; }
+      .empty-state { padding: 1rem; }
+      .empty-card h1 { max-width: 320px; }
+      .status-selection, .status-file { display: none; }
+    }
+
+    @media (max-width: 420px) {
+      .brand { padding-inline: 0.55rem; }
+      .brand-mark { width: 32px; height: 32px; }
+      .tool-divider { margin-inline: 0.05rem; }
+      .empty-card { padding: 1.25rem; }
+      .empty-card h1 { font-size: 2rem; }
+      .empty-card .lead { font-size: 0.8rem; }
+      .empty-actions { align-items: stretch; flex-direction: column; }
+      .empty-actions .btn { width: 100%; }
+      .recovery-banner { align-items: stretch; flex-wrap: wrap; }
+      .recovery-copy { flex-basis: 100%; }
+      .statusbar { gap: 0.5rem; padding-inline: 0.55rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="HTML Forge home">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-copy">
+          <span class="brand-name">HTML <em>Forge</em></span>
+          <span class="brand-tagline">Visual slide editor</span>
+        </span>
+      </a>
+
+      <div class="toolbar-scroll">
+        <div class="toolbar" role="toolbar" aria-label="Editor controls">
+          <button class="icon-btn mobile-only" id="open-slides" type="button" aria-label="Open slides" aria-controls="slide-rail" aria-expanded="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          </button>
+          <button class="btn" id="open-file" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/></svg>
+            <span class="tool-label">Open file</span>
+          </button>
+          <button class="btn btn-primary" id="save-file" type="button" aria-label="Save" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v6h7M8 21v-7h8v7"/></svg>
+            <span class="tool-label">Save</span>
+          </button>
+          <button class="btn btn-quiet desktop-optional" id="save-as" type="button" disabled>Save as</button>
+
+          <span class="tool-divider" aria-hidden="true"></span>
+          <button class="icon-btn" id="undo" type="button" aria-label="Undo" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 14-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
+          </button>
+          <button class="icon-btn" id="redo" type="button" aria-label="Redo" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5M20 9H9a5 5 0 0 0 0 10h3"/></svg>
+          </button>
+
+          <span class="tool-divider" aria-hidden="true"></span>
+          <div class="mode-group" role="group" aria-label="Editing mode">
+            <button class="mode-btn" type="button" data-mode="select" aria-label="Select mode" aria-pressed="true">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 6.8 17 2.4-6.3 6.3-2.4z"/></svg><span class="tool-label">Select</span>
+            </button>
+            <button class="mode-btn" type="button" data-mode="text" aria-label="Text mode" aria-pressed="false">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M9 20h6M12 4v16"/></svg><span class="tool-label">Text</span>
+            </button>
+            <button class="mode-btn" type="button" data-mode="move" aria-label="Move mode" aria-pressed="false">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9-3 3 3 3M9 5l3-3 3 3m0 14-3 3-3-3m10-10 3 3-3 3M2 12h20M12 2v20"/></svg><span class="tool-label">Move</span>
+            </button>
+          </div>
+
+          <span class="tool-divider" aria-hidden="true"></span>
+          <div class="segmented" role="group" aria-label="Workspace view">
+            <button class="seg-btn" type="button" data-view="preview" aria-label="Preview view" aria-pressed="true">Preview</button>
+            <button class="seg-btn" type="button" data-view="split" aria-label="Split view" aria-pressed="false">Split</button>
+            <button class="seg-btn" type="button" data-view="code" aria-label="Code view" aria-pressed="false">Code</button>
+          </div>
+
+          <span class="toolbar-spacer"></span>
+          <button class="btn btn-quiet" id="run-preview" type="button" aria-label="Run interactive preview" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg><span class="tool-label">Run</span>
+          </button>
+          <button class="icon-btn" id="open-inspector" type="button" aria-label="Open inspector" aria-controls="inspector" aria-expanded="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/></svg>
+          </button>
+          <button class="icon-btn" id="open-help" type="button" aria-label="Open help">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 0 1 5 1c0 2-2.5 2.3-2.5 4m0 3h.01"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workbench" id="workspace">
+      <aside class="slide-rail" id="slide-rail" aria-label="Slide navigator">
+        <div class="rail-head">
+          <h2 class="rail-title">Slides</h2>
+          <span class="rail-count" id="slide-count">0</span>
+        </div>
+        <div class="file-card">
+          <span class="file-card-label">Working file</span>
+          <span class="file-card-name" id="file-name">No file open</span>
+          <span class="file-card-meta" id="file-meta">Drop in an HTML deck</span>
+        </div>
+        <ol class="slide-list" id="slide-list">
+          <li class="slide-list-empty">Slides appear here after you open a deck.</li>
+        </ol>
+      </aside>
+
+      <section class="editor" aria-label="HTML editor">
+        <div class="editor-bar">
+          <span class="view-label"><span class="view-dot"></span><span id="view-name">Canvas</span></span>
+          <span class="editor-bar-spacer"></span>
+          <button class="icon-btn" id="previous-slide" type="button" aria-label="Previous slide" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <span class="canvas-size" id="slide-position">0 / 0</span>
+          <button class="icon-btn" id="next-slide" type="button" aria-label="Next slide" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <select class="btn btn-quiet" id="canvas-preset" aria-label="Canvas size" disabled>
+            <option value="16:9">16:9</option>
+            <option value="4:3">4:3</option>
+            <option value="page">Page</option>
+          </select>
+          <select class="btn btn-quiet" id="canvas-zoom" aria-label="Canvas zoom" disabled>
+            <option value="fit">Fit</option>
+            <option value="0.5">50%</option>
+            <option value="0.75">75%</option>
+            <option value="1">100%</option>
+            <option value="1.25">125%</option>
+          </select>
+        </div>
+
+        <div class="stage">
+          <section class="preview-pane" id="preview-pane" aria-label="Visual preview">
+            <div class="preview-center" id="preview-center">
+              <div class="canvas-frame-wrap" id="canvas-frame-wrap" hidden>
+                <iframe id="editor-frame" sandbox="allow-same-origin" title="Editable HTML preview"></iframe>
+              </div>
+            </div>
+
+            <div class="empty-state" id="empty-state">
+              <div class="empty-card">
+                <p class="empty-eyebrow">Local visual editing</p>
+                <h1>Shape the slide. Keep the source.</h1>
+                <p class="lead">Open an HTML presentation, change it visually, then save a clean copy. No account, no upload, no setup.</p>
+                <div class="empty-actions">
+                  <button class="btn btn-primary" id="empty-open" type="button">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/></svg>
+                    Open HTML file
+                  </button>
+                  <button class="btn btn-quiet" id="empty-help" type="button">See how it works</button>
+                </div>
+                <p class="drop-note">or drop a .html file anywhere in this window</p>
+                <p class="privacy-note">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.9 8 7 10 4.1-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+                  <span><strong>Your file stays in this browser.</strong> A deck can still load images or fonts that its own HTML references.</span>
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section class="code-pane" id="code-pane" aria-label="Source editor" hidden>
+            <textarea id="source-code" aria-label="HTML source" spellcheck="false" placeholder="Open an HTML file to edit its source."></textarea>
+            <div class="code-actions">
+              <button class="btn btn-primary" id="apply-source" type="button" disabled>Apply source</button>
+              <span class="code-hint">Save always includes pending source edits.</span>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="inspector" id="inspector" aria-label="Element inspector">
+        <div class="inspector-head">
+          <h2 class="inspector-title">Inspector</h2>
+          <span class="selection-chip" id="selection-chip" hidden></span>
+        </div>
+        <div class="inspector-body" id="inspector-body">
+          <div class="inspector-empty" id="inspector-empty">
+            <div>
+              <div class="inspector-empty-art" aria-hidden="true">◎</div>
+              <p>Select something on the slide to edit its words, colour, spacing, and position.</p>
+            </div>
+          </div>
+          <div id="inspector-controls" hidden></div>
+        </div>
+      </aside>
+      <button class="drawer-backdrop" id="drawer-backdrop" type="button" aria-label="Close open panel"></button>
+    </main>
+
+    <footer class="statusbar">
+      <span class="status-file">File: <span id="status-file">none</span></span>
+      <span id="save-state" data-dirty="false">Ready</span>
+      <span class="status-spacer"></span>
+      <span class="status-selection" id="status-selection"></span>
+      <span class="status-spacer"></span>
+      <span class="runtime-state" id="runtime-state">Local mode</span>
+    </footer>
+  </div>
+
+  <input id="file-input" type="file" accept=".html,.htm,text/html" hidden>
+
+  <section class="recovery-banner" id="recovery-banner" hidden aria-live="polite">
+    <div class="recovery-copy">
+      <strong>Unsaved work is available</strong>
+      <span id="recovery-name">Recover the last draft from this tab.</span>
+    </div>
+    <button class="btn btn-primary" id="recover-draft" type="button">Recover draft</button>
+    <button class="btn btn-quiet" id="discard-draft" type="button">Discard</button>
+  </section>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div class="dialog-head-copy">
+          <h2 id="help-title">How HTML Forge works</h2>
+          <p>A focused editor for HTML slide decks.</p>
+        </div>
+        <form method="dialog"><button class="icon-btn" id="close-help" type="submit" aria-label="Close help" autofocus>✕</button></form>
+      </header>
+      <div class="dialog-body">
+        <h3>Start with a file</h3>
+        <p>Open or drop an HTML presentation. HTML Forge detects common slide containers such as <code>.slide</code>, <code>[data-slide]</code>, and top-level <code>&lt;section&gt;</code> elements.</p>
+        <h3>Three editing modes</h3>
+        <ul>
+          <li><strong>Select</strong> shows the element in the Inspector.</li>
+          <li><strong>Text</strong> lets you rewrite words directly on the slide.</li>
+          <li><strong>Move</strong> drags an element with a non-destructive transform offset.</li>
+        </ul>
+        <h3>Safe preview</h3>
+        <p>Document scripts stay off while editing. Run opens a separate, isolated preview so the deck can animate without gaining access to the editor.</p>
+        <h3>Shortcuts</h3>
+        <p><kbd>⌘/Ctrl</kbd> + <kbd>S</kbd> saves, <kbd>⌘/Ctrl</kbd> + <kbd>Z</kbd> undoes, arrow keys nudge a selected element, and <kbd>Esc</kbd> clears the selection or closes a dialog.</p>
+        <h3>Privacy</h3>
+        <p>HTML Forge does not upload your file or use analytics. If your HTML references a remote image, font, stylesheet, or script, the browser may still request that resource.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="run-dialog" aria-labelledby="run-title">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div class="dialog-head-copy">
+          <h2 id="run-title">Interactive preview</h2>
+          <p>Scripts run in an opaque sandbox with no access to HTML Forge.</p>
+        </div>
+        <form method="dialog"><button class="icon-btn" id="close-run" type="submit" aria-label="Close interactive preview">✕</button></form>
+      </header>
+      <div class="run-stage"><iframe id="run-frame" sandbox="allow-scripts" title="Interactive document preview"></iframe></div>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      const helpDialog = $('help-dialog');
+      const runDialog = $('run-dialog');
+      const slideRail = $('slide-rail');
+      const inspector = $('inspector');
+      const backdrop = $('drawer-backdrop');
+
+      function openHelp() {
+        if (!helpDialog.open) helpDialog.showModal();
+      }
+
+      function closeDrawers() {
+        slideRail.classList.remove('is-open');
+        inspector.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        $('open-slides').setAttribute('aria-expanded', 'false');
+        $('open-inspector').setAttribute('aria-expanded', 'false');
+      }
+
+      function toggleDrawer(target, trigger) {
+        const opening = !target.classList.contains('is-open');
+        closeDrawers();
+        if (opening) {
+          target.classList.add('is-open');
+          backdrop.classList.add('is-open');
+          trigger.setAttribute('aria-expanded', 'true');
+        }
+      }
+
+      $('open-help').addEventListener('click', openHelp);
+      $('empty-help').addEventListener('click', openHelp);
+      $('open-slides').addEventListener('click', (event) => toggleDrawer(slideRail, event.currentTarget));
+      $('open-inspector').addEventListener('click', (event) => toggleDrawer(inspector, event.currentTarget));
+      backdrop.addEventListener('click', closeDrawers);
+      runDialog.addEventListener('close', () => { $('run-frame').removeAttribute('srcdoc'); });
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 1180) closeDrawers();
+      });
+    })();
+  </script>
+</body>
+</html>

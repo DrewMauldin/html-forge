@@ -1,0 +1,19 @@
+{
+  "name": "html-forge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Development checks for the self-contained HTML Forge visual slide editor.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "serve": "python3 -m http.server 4173",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1"
+  }
+}
+
