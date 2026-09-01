@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(184 32) rotate(38) scale(520 390)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7b4b14" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#100e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="750" y1="148" x2="1035" y2="520" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2b231a"/>
+      <stop offset="1" stop-color="#18140f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#100e0b"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <g opacity=".14" stroke="#fff8e8">
+    <path d="M0 54h1200M0 108h1200M0 162h1200M0 216h1200M0 270h1200M0 324h1200M0 378h1200M0 432h1200M0 486h1200M0 540h1200M0 594h1200"/>
+    <path d="M54 0v630M108 0v630M162 0v630M216 0v630M270 0v630M324 0v630M378 0v630M432 0v630M486 0v630M540 0v630M594 0v630M648 0v630M702 0v630M756 0v630M810 0v630M864 0v630M918 0v630M972 0v630M1026 0v630M1080 0v630M1134 0v630M1188 0v630"/>
+  </g>
+  <g transform="translate(78 73)">
+    <rect width="64" height="64" rx="15" fill="#f4b247"/>
+    <path d="m22 19-11 13 11 13m20-26 11 13-11 13M38 13 27 51" fill="none" stroke="#2a1702" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="166" y="118" fill="#fff8e8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="42" font-weight="760" letter-spacing="-1.5">HTML <tspan fill="#f4b247">Forge</tspan></text>
+  <text x="78" y="253" fill="#fff8e8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="77" font-weight="760" letter-spacing="-4">Shape the slide.</text>
+  <text x="78" y="338" fill="#fff8e8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="77" font-weight="760" letter-spacing="-4">Keep the source.</text>
+  <text x="82" y="404" fill="#b7aa96" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="27">Private-by-default visual editing for HTML slide decks.</text>
+  <g transform="translate(82 477)">
+    <rect width="275" height="61" rx="10" fill="#f4b247"/>
+    <text x="28" y="39" fill="#2a1702" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="22" font-weight="720">Open. Edit. Save.</text>
+  </g>
+  <g transform="translate(775 127)">
+    <rect width="349" height="421" rx="22" fill="url(#panel)" stroke="#4a3c2c" stroke-width="2"/>
+    <rect x="25" y="27" width="299" height="42" rx="9" fill="#211b14" stroke="#45382a"/>
+    <circle cx="48" cy="48" r="6" fill="#f4b247"/>
+    <path d="M67 48h105M273 48h26" stroke="#817663" stroke-width="5" stroke-linecap="round"/>
+    <rect x="25" y="91" width="70" height="275" rx="10" fill="#18140f" stroke="#3a3024"/>
+    <rect x="39" y="111" width="42" height="30" rx="5" fill="#f4b247"/>
+    <rect x="39" y="155" width="42" height="30" rx="5" fill="#2b231a" stroke="#4a3c2c"/>
+    <rect x="39" y="199" width="42" height="30" rx="5" fill="#2b231a" stroke="#4a3c2c"/>
+    <rect x="112" y="91" width="212" height="151" rx="7" fill="#f5f0e6"/>
+    <text x="130" y="137" fill="#2d261f" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="13" font-weight="700">A sharper opening</text>
+    <path d="M130 158h145M130 174h121M130 190h91" stroke="#9e9485" stroke-width="6" stroke-linecap="round"/>
+    <rect x="112" y="261" width="212" height="105" rx="8" fill="#211b14" stroke="#3a3024"/>
+    <path d="M132 283h58M132 307h172M132 330h144M132 353h110" stroke="#817663" stroke-width="6" stroke-linecap="round"/>
+    <path d="M112 389h212" stroke="#3a3024"/>
+  </g>
+</svg>

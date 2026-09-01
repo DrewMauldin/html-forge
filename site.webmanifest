@@ -1,0 +1,12 @@
+{
+  "name": "HTML Forge",
+  "short_name": "HTML Forge",
+  "description": "A private-by-default visual editor for HTML slide decks.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#100e0b",
+  "theme_color": "#18140f",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
