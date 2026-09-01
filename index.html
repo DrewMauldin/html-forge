@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18140f">
   <meta name="description" content="A private-by-default visual editor for HTML slide decks. Open a file, edit it locally, and save a clean copy.">
+  <meta property="og:title" content="HTML Forge - Visual slide editor">
+  <meta property="og:description" content="Open an HTML slide deck, edit it visually in your browser, and save a clean copy.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://htmlforge.drewsdigest.com/">
+  <meta property="og:image" content="https://htmlforge.drewsdigest.com/assets/social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://htmlforge.drewsdigest.com/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/site.webmanifest">
   <title>HTML Forge - Visual slide editor</title>
   <style>
     :root {
@@ -20,7 +29,7 @@
       --cream: #fff8e8;
       --text: #f8f1e4;
       --muted: #b7aa96;
-      --faint: #817663;
+      --faint: #948873;
       --amber: #f4b247;
       --amber-strong: #e89821;
       --ember: #ff7956;
@@ -378,6 +387,7 @@
       background: var(--paper);
       box-shadow: var(--shadow), 0 0 0 1px rgb(255 255 255 / 3%);
     }
+    .canvas-frame-wrap[data-zoom]:not([data-zoom="fit"]) { max-width: none; }
     #editor-frame { width: 100%; height: 100%; border: 0; background: white; }
 
     .empty-state {
@@ -415,6 +425,9 @@
 
     .code-pane { display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #0b0a08; }
     .code-pane[hidden] { display: none; }
+    .stage.is-split { grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr); }
+    .stage.is-split .preview-pane { grid-area: 1 / 1; }
+    .stage.is-split .code-pane { grid-area: 1 / 2; border-left: 1px solid var(--line); }
     #source-code {
       width: 100%;
       min-width: 0;
@@ -442,6 +455,58 @@
     .inspector-empty-art { display: grid; width: 58px; height: 58px; place-items: center; margin: 0 auto 1rem; border: 1px solid var(--line); border-radius: 50%; color: var(--amber); font: 600 1.1rem/1 var(--mono); }
     .inspector-empty p { max-width: 220px; margin: 0; font-size: 0.76rem; line-height: 1.6; }
     .selection-chip { display: inline-flex; max-width: 150px; overflow: hidden; border: 1px solid #59462d; border-radius: 6px; background: rgb(244 178 71 / 8%); padding: 0.28rem 0.5rem; color: var(--amber); font: 650 0.62rem/1 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+
+    .inspector-section { padding: 0.9rem; border-bottom: 1px solid var(--line-soft); }
+    .inspector-section h3 { margin: 0 0 0.7rem; color: var(--amber); font: 720 0.61rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+    .element-path { overflow-wrap: anywhere; margin: -0.1rem 0 0.75rem; color: var(--faint); font: 560 0.61rem/1.5 var(--mono); }
+    .field { display: grid; gap: 0.35rem; min-width: 0; }
+    .field + .field { margin-top: 0.65rem; }
+    .field label, .field-label { color: var(--muted); font-size: 0.67rem; font-weight: 650; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+    .field-grid + .field-grid, .field-grid + .field { margin-top: 0.65rem; }
+    .control {
+      width: 100%;
+      min-width: 0;
+      min-height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      outline: 0;
+      background: #18140f;
+      color: var(--text);
+      padding: 0.46rem 0.55rem;
+      font-size: 0.72rem;
+    }
+    .control:hover { border-color: #51422f; }
+    .control:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgb(244 178 71 / 9%); }
+    textarea.control { min-height: 68px; resize: vertical; line-height: 1.45; }
+    input[type="color"].control { height: 34px; padding: 3px; cursor: pointer; }
+    .control-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.4rem; align-items: end; }
+    .micro-btn {
+      min-height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #18140f;
+      color: var(--muted);
+      padding: 0.45rem 0.55rem;
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .micro-btn:hover { border-color: #655033; color: var(--text); }
+    .inspector-hint { margin: 0; color: var(--faint); font-size: 0.68rem; line-height: 1.5; }
+    .action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+    .action-btn {
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #18140f;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .action-btn:hover { border-color: #655033; background: #241d15; color: var(--text); }
+    .action-btn.danger:hover { border-color: #71413b; color: var(--red); }
 
     .statusbar {
       position: relative;
@@ -536,6 +601,9 @@
       .brand-copy { display: none; }
       .tool-label { display: none; }
       .btn { padding-inline: 0.58rem; }
+      .stage.is-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(240px, 0.72fr); }
+      .stage.is-split .preview-pane { grid-area: 1 / 1; }
+      .stage.is-split .code-pane { grid-area: 2 / 1; border-top: 1px solid var(--line); border-left: 0; }
     }
 
     @media (max-width: 720px) {
@@ -696,7 +764,7 @@
         <div class="stage">
           <section class="preview-pane" id="preview-pane" aria-label="Visual preview">
             <div class="preview-center" id="preview-center">
-              <div class="canvas-frame-wrap" id="canvas-frame-wrap" hidden>
+              <div class="canvas-frame-wrap" id="canvas-frame-wrap" data-zoom="fit" hidden>
                 <iframe id="editor-frame" sandbox="allow-same-origin" title="Editable HTML preview"></iframe>
               </div>
             </div>
@@ -752,7 +820,7 @@
 
     <footer class="statusbar">
       <span class="status-file">File: <span id="status-file">none</span></span>
-      <span id="save-state" data-dirty="false">Ready</span>
+      <span id="save-state" role="status" aria-live="polite" data-dirty="false">Ready</span>
       <span class="status-spacer"></span>
       <span class="status-selection" id="status-selection"></span>
       <span class="status-spacer"></span>
@@ -819,6 +887,8 @@
       const $ = (id) => document.getElementById(id);
       const EDITOR_PREFIX = '__hf';
       const MAX_FILE_SIZE = 10 * 1024 * 1024;
+      const MAX_DRAFT_SIZE = 2 * 1024 * 1024;
+      const DRAFT_KEY = 'html-forge-session-draft-v1';
       const state = {
         fileHandle: null,
         fileName: '',
@@ -979,15 +1049,545 @@
       }
 
       function clearSelection() {
+        if (state.editing) finishTextEdit();
         state.selection?.classList.remove(`${EDITOR_PREFIX}-selected`);
         state.selection = null;
-        state.editing = null;
         $('selection-chip').hidden = true;
         $('selection-chip').textContent = '';
         $('status-selection').textContent = '';
         $('inspector-empty').hidden = false;
         $('inspector-controls').hidden = true;
         $('inspector-controls').replaceChildren();
+      }
+
+      function markDirty(message = 'Unsaved changes') {
+        state.dirty = true;
+        setStatus(message, true);
+      }
+
+      function updateHistoryButtons() {
+        $('undo').disabled = state.historyIndex <= 0;
+        $('redo').disabled = state.historyIndex >= state.history.length - 1;
+      }
+
+      function commit() {
+        const snapshot = cleanHTML();
+        if (!snapshot || state.history[state.historyIndex] === snapshot) return;
+        state.history = state.history.slice(0, state.historyIndex + 1);
+        state.history.push(snapshot);
+        if (state.history.length > 80) state.history.shift();
+        state.historyIndex = state.history.length - 1;
+        state.codeDirty = false;
+        sourceCode.value = snapshot;
+        updateHistoryButtons();
+        storeDraft(snapshot);
+      }
+
+      async function restoreHistory(index) {
+        if (index < 0 || index >= state.history.length) return;
+        state.historyIndex = index;
+        await renderDocument(state.history[index]);
+        sourceCode.value = state.history[index];
+        state.codeDirty = false;
+        markDirty();
+        updateHistoryButtons();
+        storeDraft(state.history[index]);
+      }
+
+      function storeDraft(html = state.codeDirty ? sourceCode.value : cleanHTML()) {
+        if (!state.fileName || !html || html.length > MAX_DRAFT_SIZE) return;
+        try {
+          sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+            name: state.fileName,
+            size: state.fileSize,
+            html,
+            savedAt: new Date().toISOString()
+          }));
+        } catch {}
+      }
+
+      function readDraft() {
+        try {
+          const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
+          return draft && typeof draft.html === 'string' && typeof draft.name === 'string' ? draft : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function showAvailableDraft() {
+        const draft = readDraft();
+        if (!draft) return;
+        $('recovery-name').textContent = `${draft.name} · saved in this tab`;
+        $('recovery-banner').hidden = false;
+      }
+
+      async function recoverDraft() {
+        const draft = readDraft();
+        if (!draft) return;
+        $('recovery-banner').hidden = true;
+        await loadHTML(draft.html, draft.name, draft.size || 0);
+        state.dirty = true;
+        setStatus('Recovered draft · unsaved changes', true);
+      }
+
+      function discardDraft() {
+        sessionStorage.removeItem(DRAFT_KEY);
+        $('recovery-banner').hidden = true;
+      }
+
+      function setMode(mode) {
+        if (state.editing) finishTextEdit();
+        state.mode = mode;
+        document.querySelectorAll('[data-mode]').forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+        });
+        frameDocument()?.documentElement.classList.toggle(`${EDITOR_PREFIX}-move`, mode === 'move');
+      }
+
+      function setView(view) {
+        state.view = view;
+        document.querySelectorAll('[data-view]').forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.view === view));
+        });
+        const stage = document.querySelector('.stage');
+        stage.classList.toggle('is-split', view === 'split');
+        $('preview-pane').hidden = view === 'code';
+        $('code-pane').hidden = view === 'preview';
+        $('view-name').textContent = view === 'preview' ? 'Canvas' : view === 'code' ? 'Source' : 'Canvas + source';
+        if (view !== 'preview') syncSource();
+      }
+
+      function setCanvasPreset(preset) {
+        const ratios = { '16:9': '16 / 9', '4:3': '4 / 3', page: '8.5 / 11' };
+        $('canvas-frame-wrap').style.aspectRatio = ratios[preset] || ratios['16:9'];
+      }
+
+      function setCanvasZoom(zoom) {
+        const canvas = $('canvas-frame-wrap');
+        canvas.dataset.zoom = zoom;
+        canvas.style.width = zoom === 'fit' ? '' : `${960 * Number(zoom)}px`;
+      }
+
+      function selectElement(element) {
+        if (state.editing && state.editing !== element) finishTextEdit();
+        state.selection?.classList.remove(`${EDITOR_PREFIX}-selected`);
+        state.selection = isEditableTarget(element) ? element : null;
+        if (!state.selection) {
+          clearSelection();
+          return;
+        }
+        state.selection.classList.remove(`${EDITOR_PREFIX}-hover`);
+        state.selection.classList.add(`${EDITOR_PREFIX}-selected`);
+        const path = elementPath(state.selection);
+        $('selection-chip').hidden = false;
+        $('selection-chip').textContent = `<${state.selection.tagName.toLowerCase()}>`;
+        $('status-selection').textContent = path;
+        $('inspector-empty').hidden = true;
+        $('inspector-controls').hidden = false;
+        buildInspector(state.selection);
+      }
+
+      function rgbToHex(value) {
+        if (!value || value === 'transparent') return '#000000';
+        if (value.startsWith('#')) return value.slice(0, 7);
+        const match = value.match(/rgba?\(([^)]+)\)/);
+        if (!match) return '#000000';
+        const channels = match[1].split(',').slice(0, 3).map((part) => Number.parseFloat(part));
+        return `#${channels.map((channel) => Math.max(0, Math.min(255, Math.round(channel))).toString(16).padStart(2, '0')).join('')}`;
+      }
+
+      function buildInspector(element) {
+        if (!element) return;
+        const controls = $('inspector-controls');
+        const computed = frame.contentWindow.getComputedStyle(element);
+        const transform = getTranslate(element);
+        const textOnly = element.children.length === 0;
+        controls.innerHTML = `
+          <section class="inspector-section">
+            <h3>Element</h3>
+            <p class="element-path" id="inspector-path"></p>
+            <div class="field-grid">
+              <div class="field"><label for="element-id">ID</label><input class="control" id="element-id" type="text" placeholder="none"></div>
+              <div class="field"><label for="element-class">Classes</label><input class="control" id="element-class" type="text" placeholder="none"></div>
+            </div>
+          </section>
+          <section class="inspector-section">
+            <h3>Content</h3>
+            ${textOnly
+              ? '<div class="field"><label for="element-text">Text content</label><textarea class="control" id="element-text"></textarea></div>'
+              : '<p class="inspector-hint">This element contains nested markup. Use Text mode to edit it directly on the slide.</p>'}
+          </section>
+          <section class="inspector-section">
+            <h3>Typography</h3>
+            <div class="field-grid">
+              <div class="field"><label for="font-size">Font size</label><input class="control" id="font-size" type="number" min="1" max="400" step="1"></div>
+              <div class="field"><label for="line-height">Line height</label><input class="control" id="line-height" type="number" min="0.5" max="5" step="0.1"></div>
+            </div>
+            <div class="field-grid">
+              <div class="field"><label for="font-weight">Weight</label><select class="control" id="font-weight"><option value="">Inherited</option><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Extra bold</option></select></div>
+              <div class="field"><label for="text-align">Alignment</label><select class="control" id="text-align"><option value="">Inherited</option><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option><option value="justify">Justify</option></select></div>
+            </div>
+            <div class="field-grid">
+              <div class="field"><label for="text-colour">Text colour</label><input class="control" id="text-colour" type="color"></div>
+              <div class="field"><label for="fill-colour">Fill colour</label><div class="control-row"><input class="control" id="fill-colour" type="color"><button class="micro-btn" id="clear-fill" type="button">Clear</button></div></div>
+            </div>
+          </section>
+          <section class="inspector-section">
+            <h3>Surface & spacing</h3>
+            <div class="field-grid">
+              <div class="field"><label for="opacity">Opacity %</label><input class="control" id="opacity" type="number" min="0" max="100" step="1"></div>
+              <div class="field"><label for="border-radius">Corner radius</label><input class="control" id="border-radius" type="number" min="0" max="999" step="1"></div>
+            </div>
+            <div class="field"><label for="padding">Padding</label><input class="control" id="padding" type="number" min="0" max="500" step="1"></div>
+            <div class="field-grid">
+              <div class="field"><label for="offset-x">Offset X</label><input class="control" id="offset-x" type="number" step="1"></div>
+              <div class="field"><label for="offset-y">Offset Y</label><input class="control" id="offset-y" type="number" step="1"></div>
+            </div>
+            <div class="field"><button class="micro-btn" id="reset-offset" type="button">Reset offset</button></div>
+          </section>
+          <section class="inspector-section">
+            <h3>Structure</h3>
+            <div class="action-grid">
+              <button class="action-btn" id="duplicate-element" type="button" aria-label="Duplicate element">Duplicate</button>
+              <button class="action-btn danger" id="delete-element" type="button" aria-label="Delete element">Delete</button>
+              <button class="action-btn" id="move-earlier" type="button" aria-label="Move element earlier">Move earlier</button>
+              <button class="action-btn" id="move-later" type="button" aria-label="Move element later">Move later</button>
+            </div>
+          </section>
+        `;
+
+        $('inspector-path').textContent = elementPath(element);
+        $('element-id').value = element.id || '';
+        $('element-class').value = [...element.classList].filter((name) => !name.startsWith(EDITOR_PREFIX)).join(' ');
+        if (textOnly) $('element-text').value = element.textContent || '';
+        $('font-size').value = String(Number.parseFloat(computed.fontSize) || 16);
+        $('line-height').value = computed.lineHeight === 'normal' ? '1.2' : String(Number.parseFloat(computed.lineHeight) / (Number.parseFloat(computed.fontSize) || 16));
+        $('font-weight').value = ['400', '500', '600', '700', '800'].includes(computed.fontWeight) ? computed.fontWeight : '';
+        $('text-align').value = ['left', 'center', 'right', 'justify'].includes(computed.textAlign) ? computed.textAlign : '';
+        $('text-colour').value = rgbToHex(computed.color);
+        $('fill-colour').value = rgbToHex(computed.backgroundColor);
+        $('opacity').value = String(Math.round((Number.parseFloat(computed.opacity) || 1) * 100));
+        $('border-radius').value = String(Number.parseFloat(computed.borderRadius) || 0);
+        $('padding').value = String(Number.parseFloat(computed.paddingTop) || 0);
+        $('offset-x').value = String(transform.x);
+        $('offset-y').value = String(transform.y);
+        wireInspector(element);
+      }
+
+      function wireInspector(element) {
+        const on = (id, event, handler) => $(id)?.addEventListener(event, handler);
+        const markInput = () => markDirty();
+        const commitChange = () => commit();
+
+        on('element-id', 'input', (event) => {
+          element.id = event.target.value.trim();
+          $('inspector-path').textContent = elementPath(element);
+          $('status-selection').textContent = elementPath(element);
+          markInput();
+        });
+        on('element-id', 'change', commitChange);
+        on('element-class', 'input', (event) => {
+          const editorClasses = [...element.classList].filter((name) => name.startsWith(EDITOR_PREFIX));
+          const userClasses = event.target.value.split(/\s+/).filter((name) => name && !name.startsWith(EDITOR_PREFIX));
+          element.className = [...userClasses, ...editorClasses].join(' ');
+          markInput();
+        });
+        on('element-class', 'change', commitChange);
+        on('element-text', 'input', (event) => { element.textContent = event.target.value; markInput(); });
+        on('element-text', 'change', commitChange);
+        on('font-size', 'input', (event) => { element.style.fontSize = `${Number(event.target.value) || 1}px`; markInput(); });
+        on('font-size', 'change', commitChange);
+        on('line-height', 'input', (event) => { element.style.lineHeight = String(Number(event.target.value) || 1.2); markInput(); });
+        on('line-height', 'change', commitChange);
+        on('font-weight', 'change', (event) => { if (event.target.value) element.style.fontWeight = event.target.value; else element.style.removeProperty('font-weight'); markInput(); commitChange(); });
+        on('text-align', 'change', (event) => { if (event.target.value) element.style.textAlign = event.target.value; else element.style.removeProperty('text-align'); markInput(); commitChange(); });
+        on('text-colour', 'input', (event) => { element.style.color = event.target.value; markInput(); });
+        on('text-colour', 'change', commitChange);
+        on('fill-colour', 'input', (event) => { element.style.backgroundColor = event.target.value; markInput(); });
+        on('fill-colour', 'change', commitChange);
+        on('clear-fill', 'click', () => { element.style.removeProperty('background-color'); markInput(); commitChange(); });
+        on('opacity', 'input', (event) => { element.style.opacity = String(Math.max(0, Math.min(100, Number(event.target.value))) / 100); markInput(); });
+        on('opacity', 'change', commitChange);
+        on('border-radius', 'input', (event) => { element.style.borderRadius = `${Math.max(0, Number(event.target.value) || 0)}px`; markInput(); });
+        on('border-radius', 'change', commitChange);
+        on('padding', 'input', (event) => { element.style.padding = `${Math.max(0, Number(event.target.value) || 0)}px`; markInput(); });
+        on('padding', 'change', commitChange);
+        on('offset-x', 'input', (event) => { const current = getTranslate(element); setTranslate(element, Number(event.target.value) || 0, current.y); markInput(); });
+        on('offset-y', 'input', (event) => { const current = getTranslate(element); setTranslate(element, current.x, Number(event.target.value) || 0); markInput(); });
+        on('offset-x', 'change', commitChange);
+        on('offset-y', 'change', commitChange);
+        on('reset-offset', 'click', () => {
+          element.style.transform = (element.style.transform || '').replace(/translate\([^)]*\)/, '').trim();
+          if (!element.style.transform) element.style.removeProperty('transform');
+          $('offset-x').value = '0';
+          $('offset-y').value = '0';
+          markInput();
+          commitChange();
+        });
+        on('duplicate-element', 'click', () => {
+          const clone = element.cloneNode(true);
+          clone.classList.remove(`${EDITOR_PREFIX}-selected`, `${EDITOR_PREFIX}-hover`);
+          element.after(clone);
+          markInput();
+          commitChange();
+          refreshSlides(clone);
+          selectElement(clone);
+        });
+        on('delete-element', 'click', () => {
+          const wasSlide = state.slides.some((slide) => slide.element === element);
+          element.remove();
+          markInput();
+          commitChange();
+          if (wasSlide) refreshSlides();
+          else clearSelection();
+        });
+        on('move-earlier', 'click', () => {
+          if (!element.previousElementSibling) return;
+          element.parentElement.insertBefore(element, element.previousElementSibling);
+          markInput();
+          commitChange();
+          refreshSlides(element);
+          selectElement(element);
+        });
+        on('move-later', 'click', () => {
+          if (!element.nextElementSibling) return;
+          element.parentElement.insertBefore(element.nextElementSibling, element);
+          markInput();
+          commitChange();
+          refreshSlides(element);
+          selectElement(element);
+        });
+      }
+
+      function refreshSlides(preferredElement = null) {
+        const doc = frameDocument();
+        state.slides = detectSlides(doc);
+        let targetIndex = Math.min(state.activeSlide, state.slides.length - 1);
+        if (preferredElement) {
+          const found = state.slides.findIndex((slide) => slide.element === preferredElement || slide.element.contains(preferredElement));
+          if (found >= 0) targetIndex = found;
+        }
+        renderSlideList();
+        $('slide-count').textContent = String(state.slides.length);
+        $('file-meta').textContent = `${plural(state.slides.length, 'slide')} · ${formatBytes(state.fileSize)}`;
+        setActiveSlide(Math.max(0, targetIndex));
+      }
+
+      function finishTextEdit() {
+        const element = state.editing;
+        if (!element) return;
+        element.removeEventListener('blur', finishTextEdit);
+        element.removeAttribute('contenteditable');
+        const changed = element.innerHTML !== element.dataset.hfBefore;
+        delete element.dataset.hfBefore;
+        state.editing = null;
+        if (changed) {
+          markDirty();
+          commit();
+        }
+      }
+
+      function startTextEdit(element) {
+        if (!isEditableTarget(element)) return;
+        selectElement(element);
+        if (state.editing && state.editing !== element) finishTextEdit();
+        state.editing = element;
+        element.dataset.hfBefore = element.innerHTML;
+        element.setAttribute('contenteditable', 'true');
+        element.addEventListener('blur', finishTextEdit);
+        element.focus();
+        try {
+          const range = frameDocument().createRange();
+          range.selectNodeContents(element);
+          range.collapse(false);
+          const selection = frameDocument().getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+        } catch {}
+      }
+
+      function handleFrameHover(event) {
+        if (state.editing || !isEditableTarget(event.target) || event.target === state.selection) return;
+        event.target.classList.add(`${EDITOR_PREFIX}-hover`);
+      }
+
+      function handleFrameOut(event) {
+        event.target?.classList?.remove(`${EDITOR_PREFIX}-hover`);
+      }
+
+      function handleFrameClick(event) {
+        const target = event.target;
+        if (target.closest?.('a') || target.tagName === 'BUTTON') event.preventDefault();
+        if (!isEditableTarget(target)) {
+          clearSelection();
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        if (state.mode === 'text') startTextEdit(target);
+        else selectElement(target);
+      }
+
+      function handleFrameKeydown(event) {
+        if (state.editing || !state.selection) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          clearSelection();
+          return;
+        }
+        const arrows = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+        if (!arrows.includes(event.key)) return;
+        event.preventDefault();
+        const step = event.shiftKey ? 10 : 1;
+        const current = getTranslate(state.selection);
+        if (event.key === 'ArrowUp') current.y -= step;
+        if (event.key === 'ArrowDown') current.y += step;
+        if (event.key === 'ArrowLeft') current.x -= step;
+        if (event.key === 'ArrowRight') current.x += step;
+        setTranslate(state.selection, current.x, current.y);
+        markDirty();
+        window.clearTimeout(handleFrameKeydown.commitTimer);
+        handleFrameKeydown.commitTimer = window.setTimeout(commit, 250);
+      }
+
+      let dragState = null;
+
+      function handleMoveStart(event) {
+        if (state.mode !== 'move' || event.button !== 0 || !isEditableTarget(event.target)) return;
+        event.preventDefault();
+        selectElement(event.target);
+        const current = getTranslate(event.target);
+        dragState = {
+          element: event.target,
+          startX: event.clientX,
+          startY: event.clientY,
+          originX: current.x,
+          originY: current.y,
+          moved: false
+        };
+      }
+
+      function handleMoveDrag(event) {
+        if (!dragState) return;
+        event.preventDefault();
+        let deltaX = event.clientX - dragState.startX;
+        let deltaY = event.clientY - dragState.startY;
+        if (event.shiftKey) {
+          if (Math.abs(deltaX) > Math.abs(deltaY)) deltaY = 0;
+          else deltaX = 0;
+        }
+        if (Math.abs(deltaX) > 1 || Math.abs(deltaY) > 1) dragState.moved = true;
+        setTranslate(
+          dragState.element,
+          Math.round(dragState.originX + deltaX),
+          Math.round(dragState.originY + deltaY)
+        );
+        if (state.selection === dragState.element) {
+          if ($('offset-x')) $('offset-x').value = String(Math.round(dragState.originX + deltaX));
+          if ($('offset-y')) $('offset-y').value = String(Math.round(dragState.originY + deltaY));
+        }
+      }
+
+      function handleMoveEnd() {
+        if (!dragState) return;
+        const moved = dragState.moved;
+        dragState = null;
+        if (moved) {
+          markDirty();
+          commit();
+        }
+      }
+
+      function getTranslate(element) {
+        const transform = element.style.transform || '';
+        const match = transform.match(/translate\(\s*(-?[\d.]+)px\s*,\s*(-?[\d.]+)px\s*\)/);
+        return match ? { x: Number(match[1]), y: Number(match[2]) } : { x: 0, y: 0 };
+      }
+
+      function setTranslate(element, x, y) {
+        const rest = (element.style.transform || '').replace(/translate\([^)]*\)/, '').trim();
+        element.style.transform = `${rest ? `${rest} ` : ''}translate(${x}px, ${y}px)`;
+      }
+
+      function downloadHTML(name, html) {
+        const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = name;
+        document.body.append(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      async function saveFile(saveAs = false) {
+        if (!state.loaded) return;
+        if (state.editing) finishTextEdit();
+        if (state.codeDirty) await applySource(false);
+        const html = cleanHTML();
+        if (saveAs && typeof window.showSaveFilePicker === 'function') {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: state.fileName || 'slides.html',
+              types: [{ description: 'HTML files', accept: { 'text/html': ['.html', '.htm'] } }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(html);
+            await writable.close();
+            state.fileHandle = handle;
+            state.fileName = handle.name;
+            $('file-name').textContent = handle.name;
+            $('status-file').textContent = handle.name;
+            state.dirty = false;
+            state.codeDirty = false;
+            sessionStorage.removeItem(DRAFT_KEY);
+            setStatus(`Saved ${handle.name}`, false);
+            return;
+          } catch (error) {
+            if (error?.name === 'AbortError') return;
+          }
+        }
+        if (!saveAs && state.fileHandle?.createWritable) {
+          try {
+            const writable = await state.fileHandle.createWritable();
+            await writable.write(html);
+            await writable.close();
+            state.dirty = false;
+            state.codeDirty = false;
+            sessionStorage.removeItem(DRAFT_KEY);
+            setStatus(`Saved ${state.fileName}`, false);
+            return;
+          } catch {}
+        }
+        const base = state.fileName || 'slides.html';
+        const downloadName = saveAs
+          ? base.replace(/\.html?$/i, '') + '-copy.html'
+          : base;
+        downloadHTML(downloadName, html);
+        state.dirty = false;
+        state.codeDirty = false;
+        sessionStorage.removeItem(DRAFT_KEY);
+        setStatus(`Downloaded ${downloadName}`, false);
+      }
+
+      async function applySource(announce = true) {
+        if (!state.loaded || !state.codeDirty) return;
+        const source = sourceCode.value;
+        await renderDocument(source);
+        state.codeDirty = false;
+        markDirty(announce ? 'Source applied · unsaved changes' : 'Unsaved changes');
+        commit();
+      }
+
+      function openRunPreview() {
+        if (!state.loaded || runDialog.open) return;
+        const source = state.codeDirty ? sourceCode.value : cleanHTML();
+        const runFrame = $('run-frame');
+        runFrame.setAttribute('sandbox', 'allow-scripts');
+        runFrame.srcdoc = source;
+        runDialog.showModal();
+        $('close-run').focus();
       }
 
       function initialiseEditorDocument() {
@@ -1003,6 +1603,15 @@
           .${EDITOR_PREFIX}-move * { cursor: move !important; }
         `;
         (doc.head || doc.documentElement).append(injectedStyle);
+        doc.addEventListener('pointerover', handleFrameHover, true);
+        doc.addEventListener('pointerout', handleFrameOut, true);
+        doc.addEventListener('click', handleFrameClick, true);
+        doc.addEventListener('keydown', handleFrameKeydown, true);
+        doc.addEventListener('pointerdown', handleMoveStart, true);
+        doc.addEventListener('pointermove', handleMoveDrag, true);
+        doc.addEventListener('pointerup', handleMoveEnd, true);
+        doc.addEventListener('pointercancel', handleMoveEnd, true);
+        doc.documentElement.classList.toggle(`${EDITOR_PREFIX}-move`, state.mode === 'move');
         state.slides = detectSlides(doc);
         state.activeSlide = 0;
         renderSlideList();
@@ -1048,6 +1657,7 @@
         state.codeDirty = false;
         state.history = [];
         state.historyIndex = -1;
+        $('recovery-banner').hidden = true;
         $('file-name').textContent = state.fileName;
         $('status-file').textContent = state.fileName;
         await renderDocument(html);
@@ -1055,6 +1665,7 @@
         state.history = [baseline];
         state.historyIndex = 0;
         sourceCode.value = baseline;
+        updateHistoryButtons();
       }
 
       async function readFile(file, handle = null) {
@@ -1118,6 +1729,29 @@
       });
       $('previous-slide').addEventListener('click', () => setActiveSlide(state.activeSlide - 1));
       $('next-slide').addEventListener('click', () => setActiveSlide(state.activeSlide + 1));
+      $('save-file').addEventListener('click', () => saveFile(false));
+      $('save-as').addEventListener('click', () => saveFile(true));
+      $('run-preview').addEventListener('click', openRunPreview);
+      $('undo').addEventListener('click', () => restoreHistory(state.historyIndex - 1));
+      $('redo').addEventListener('click', () => restoreHistory(state.historyIndex + 1));
+      document.querySelectorAll('[data-mode]').forEach((button) => {
+        button.addEventListener('click', () => setMode(button.dataset.mode));
+      });
+      document.querySelectorAll('[data-view]').forEach((button) => {
+        button.addEventListener('click', () => setView(button.dataset.view));
+      });
+      $('canvas-preset').addEventListener('change', (event) => setCanvasPreset(event.currentTarget.value));
+      $('canvas-zoom').addEventListener('change', (event) => setCanvasZoom(event.currentTarget.value));
+      sourceCode.addEventListener('input', () => {
+        if (!state.loaded) return;
+        state.codeDirty = true;
+        setStatus('Source changes pending', true);
+        window.clearTimeout(sourceCode.draftTimer);
+        sourceCode.draftTimer = window.setTimeout(() => storeDraft(sourceCode.value), 180);
+      });
+      $('apply-source').addEventListener('click', () => applySource(true));
+      $('recover-draft').addEventListener('click', recoverDraft);
+      $('discard-draft').addEventListener('click', discardDraft);
       $('open-slides').addEventListener('click', (event) => toggleDrawer(slideRail, event.currentTarget));
       $('open-inspector').addEventListener('click', (event) => toggleDrawer(inspector, event.currentTarget));
       backdrop.addEventListener('click', closeDrawers);
@@ -1140,6 +1774,25 @@
       window.addEventListener('resize', () => {
         if (window.innerWidth > 1180) closeDrawers();
       });
+      document.addEventListener('keydown', (event) => {
+        const modifier = event.metaKey || event.ctrlKey;
+        if (modifier && event.key.toLowerCase() === 's') {
+          event.preventDefault();
+          saveFile(false);
+        } else if (modifier && event.key.toLowerCase() === 'z' && !event.shiftKey && document.activeElement !== sourceCode) {
+          event.preventDefault();
+          restoreHistory(state.historyIndex - 1);
+        } else if (modifier && (event.key.toLowerCase() === 'y' || (event.key.toLowerCase() === 'z' && event.shiftKey))) {
+          event.preventDefault();
+          restoreHistory(state.historyIndex + 1);
+        }
+      });
+      window.addEventListener('beforeunload', (event) => {
+        if (!state.dirty && !state.codeDirty) return;
+        event.preventDefault();
+        event.returnValue = '';
+      });
+      showAvailableDraft();
     })();
   </script>
 </body>
