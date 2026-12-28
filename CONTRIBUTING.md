@@ -1,28 +1,12 @@
-# Contributing to HTML Forge
+# Contributing
 
-Thanks for helping improve HTML Forge. The project deliberately optimizes for a powerful, simple, single-file editor.
+Keep the single-file editor portable. Work in `src/` and rebuild `index.html` with `npm run build`. See the [README](README.md) for setup.
 
-## Before proposing a feature
+- Add focused Playwright coverage with synthetic HTML. Use separate live checks for the cloud service.
+- Check the offline file, 320 px phone layout, desktop layout, undo, recovery and exported HTML.
+- Run `npm test`, `npm audit` and `git diff --check`. Commit the rebuilt file with the sources.
+- Keep local editing independent of cloud availability. Require a deliberate user action before uploading a document or running scripts.
+- Treat imported content and remote documents as untrusted. Keep backend credentials outside the repository and the HTML.
+- Document API and database changes, expiry, migration order, tests and rollback.
 
-Please check [`SPEC.md`](SPEC.md). A change should strengthen the core workflow—open, navigate, edit, inspect, undo, and save—without turning HTML Forge into a general site builder or adding a production dependency.
-
-## Local workflow
-
-```bash
-npm ci --ignore-scripts
-npm test
-```
-
-Use Node.js 22 or newer and Google Chrome. The app itself needs no install or build step.
-
-## Pull requests
-
-- Keep changes focused and explain the user problem they solve.
-- Add or update a Playwright test for changed behavior.
-- Preserve the single self-contained `index.html` production artifact.
-- Do not add analytics, accounts, uploads, remote persistence, runtime packages, or script execution in the editable iframe.
-- Verify keyboard access and 320, 768, 1024, and 1440 px layouts for interface changes.
-- Run `npm test`, `npm audit`, and `git diff --check` before submitting.
-- Include before/after screenshots for visible changes.
-
-Security reports should follow [`SECURITY.md`](SECURITY.md), not a public issue.
+Use the [security reporting process](SECURITY.md) for private issues.

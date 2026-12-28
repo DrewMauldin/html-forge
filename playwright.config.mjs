@@ -10,7 +10,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173',
     browserName: 'chromium',
-    channel: process.env.CI ? undefined : 'chrome',
+    channel: process.env.CI || process.env.PW_SINGLE ? undefined : 'chrome',
+    launchOptions: process.env.PW_SINGLE ? { args: ['--single-process','--no-zygote','--disable-gpu'] } : {},
     headless: true,
     viewport: { width: 1440, height: 900 },
     trace: 'on-first-retry',

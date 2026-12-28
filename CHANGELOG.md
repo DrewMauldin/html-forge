@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0 · 28 December 2026
+
+- Rebuilt the visual workspace with live thumbnails, layers, selection handles, keyboard editing, speaker notes and mobile drawers.
+- Added four templates, local image insertion, a CodeMirror source editor and static slideshow export.
+- Added manual IndexedDB versions and retained tab draft recovery.
+- Added optional encrypted cloud copies, view and edit links, expiry, conflict checks and deletion.
+- Added a reproducible single-file build, offline browser checks and live backend integration tests.
+
+
 All notable changes to HTML Forge are documented here.
 
 ## [1.0.0] - 2026-09-01

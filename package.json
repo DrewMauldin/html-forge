@@ -1,8 +1,8 @@
 {
   "name": "html-forge",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Development checks for the self-contained HTML Forge visual slide editor.",
+  "description": "Portable visual HTML editor, slide studio and opt-in encrypted sharing.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -10,10 +10,22 @@
   "scripts": {
     "serve": "python3 -m http.server 4173",
     "test": "playwright test",
-    "test:headed": "playwright test --headed"
+    "test:headed": "playwright test --headed",
+    "build": "node build.mjs",
+    "test:cloud": "node tests/cloud-smoke.mjs",
+    "test:sharing": "node tests/cloud-browser.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.62.1"
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/theme-one-dark": "^6.1.3",
+    "@codemirror/view": "^6.44.5",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@playwright/test": "^1.66.1",
+    "codemirror": "^6.0.2",
+    "esbuild": "^0.28.2",
+    "lucide": "^1.96.0"
   }
 }
-

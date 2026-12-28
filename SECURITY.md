@@ -1,36 +1,21 @@
-# Security policy
+# HTML Forge security model
 
-## Reporting a vulnerability
+## Local documents
 
-Please report suspected vulnerabilities privately through [GitHub's private vulnerability reporting for this repository](https://github.com/DrewMauldin/html-forge/security/advisories/new). Do not include private documents or secrets in a report. A minimal synthetic reproduction is preferred.
+Opening a file does not send it to Supabase. The editor uses a same-origin iframe without script permission. Its additional content policy blocks remote images, fonts, styles and media by default. The Page inspector can opt in to HTTPS assets. The document can include URLs, active scripts and private notes. Editing a document does not sanitise it.
 
-## Threat model
+**Run HTML** is a separate user action. That iframe gets script permission without same-origin access, popups, top navigation or form submission permission. It can still make requests and run expensive code. Only run trusted documents. Downloaded HTML runs under the security rules of whichever browser or host opens it.
 
-HTML Forge treats every opened HTML file as untrusted. The assets being protected are the editor application, the parent page's origin and state, and the user's ability to save an accurate document without editor artefacts.
+The editor uses session storage for recovery and IndexedDB for user-requested snapshots. Neither store is application-encrypted. Anyone with access to the same browser profile may be able to read local copies. Use an appropriate device and account. Keep an independent export before clearing browser storage.
 
-Primary abuse cases:
+## Cloud documents
 
-- A document script tries to read or modify the editor parent.
-- Event handlers execute while the document is being edited.
-- A document tries to navigate the top page, submit a form, open a popup, or trigger a download.
-- Editor-only classes or attributes leak into the saved file.
-- A very large file exhausts browser memory.
-- A remote reference in a document makes an unexpected network request.
+The API accepts encrypted documents. The browser generates a UUID, separate 32-byte random read and edit tokens, and an independent 32-byte AES key. It authenticates the document ID as additional data with AES-GCM and generates a fresh 12-byte IV for each write. Access links are bearer capabilities. The key lives in the URL fragment and is not a field in the API request. The host serving the editor must be trusted, as it supplies the JavaScript that handles the key.
 
-Controls:
+The Edge Function hashes tokens, validates request sizes and passes a limited action to the database. It authenticates document access inside the application. A view link can read ciphertext. Replacing or deleting a record also requires the edit token and the current revision. Anyone may create a new bounded document. The private schema uses row-level security, with access to the database procedure reserved for the server role. Keep that role secret. CORS is an additional browser restriction and is not authentication.
 
-- The editable iframe has `sandbox="allow-same-origin"`; scripts and other active capabilities are withheld.
-- The explicit interactive preview has `sandbox="allow-scripts"`; without `allow-same-origin`, its origin is opaque and cannot access the editor parent.
-- Opening is limited to HTML file types and 10 MB.
-- Tab recovery is limited to 2 MB and uses `sessionStorage`, not persistent cloud or local storage.
-- Inspector-generated UI is static markup. Values originating in the loaded document are assigned through DOM properties such as `textContent` and `value`.
-- Export clones the document and strips editor-injected nodes, reserved classes, and editing attributes.
-- The hosted app has restrictive framing, MIME-sniffing, referrer, and browser capability headers.
+The API enforces a 4,200,000-character Base64 payload limit, a 100,000,000-byte aggregate payload budget, up to 1,000 active documents, and hourly request caps per hashed network identifier. Network identifiers can be shared or change. Monitor abuse and capacity. The limits are not a service guarantee. Expired records are excluded from reads and cleaned on later writes. Provider backups and logs can have their own retention schedules.
 
-## Important boundary
+## Reporting
 
-HTML Forge preserves HTML; it does not sanitize it. An unfamiliar document may reference third-party images, styles, fonts, frames, or scripts. Those references can contact their hosts. Interactive preview deliberately executes document scripts inside the opaque sandbox. Inspect unfamiliar source before choosing **Run**.
-
-## Supported versions
-
-Security fixes are applied to the latest release on the `main` branch.
+Use GitHub private vulnerability reporting if it is enabled, or contact the maintainer privately. Send the affected release, browser, reproducible steps and a minimal synthetic file. Never include personal documents, live share links, tokens or credentials in a public issue.

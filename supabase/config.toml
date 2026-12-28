@@ -1,0 +1,3 @@
+# Authentication is per document inside the handler. New private documents require no account.
+[functions.htmlforge]
+verify_jwt = false

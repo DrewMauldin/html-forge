@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-AU" data-type="software">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Open HTML, design slides and pages, edit source and export a standalone file. An offline visual editor with optional encrypted sharing.">
+<meta name="theme-color" content="#191a1e"><meta name="referrer" content="no-referrer">
+<meta property="og:title" content="HTML Forge | Visual HTML editor">
+<meta property="og:description" content="Design slides, edit HTML and share encrypted copies.">
+<meta property="og:image" content="https://htmlforge.drewsdigest.com/assets/social-card.png">
+<meta property="og:url" content="https://htmlforge.drewsdigest.com/">
+<title>HTML Forge | Visual HTML editor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23ff733d' d='M2 30 14 5H23L11 30ZM16 30 28 5H36L24 30Z'/%3E%3C/svg%3E">
+<style>/*css*/</style>
+</head>
+<body>
+<header>
+ <button id="project" title="File and projects" aria-label="File and projects"><svg class="logo" viewBox="0 0 36 36" fill="none"><path d="M2 21 13 4h10L12 21l5 10H7z" fill="#ff713c"/><path d="m16 21 11-17h9L25 21l5 10h-9z" fill="#ff9462"/></svg><strong>HTML Forge</strong><i data-i="ChevronDown"></i></button>
+ <div class="divider"></div><button id="rename"><span id="file-name">Alpine Journal.html</span><i data-i="Pencil"></i></button>
+ <div class="tabset" id="views"><button aria-label="Preview view" data-view="visual" title="Visual editor"><i data-i="PanelsTopLeft"></i>Visual</button><button data-view="split" aria-label="Split view"><i data-i="Columns2"></i>Split</button><button data-view="code" aria-label="Code view"><i data-i="Code2"></i>Code</button></div>
+ <div class="spacer"></div>
+ <button aria-label="Share" id="cloud" title="Cloud saves and private links"><i data-i="Cloud"></i><span>Share</span></button>
+ <button aria-label="Present" id="present" class="outlined" title="Present slides (P)"><i data-i="Play"></i><span>Present</span></button>
+ <button class="primary" aria-label="Export" id="export" title="Export and save options"><i data-i="Download"></i><span>Export</span><i data-i="ChevronDown"></i></button>
+</header>
+<main>
+ <aside id="rail" aria-label="Slides and layers">
+  <div class="bar"><button data-left="slides">Slides</button><button data-left="layers">Layers</button><b class="spacer"></b><button id="add" class="icon" title="Add a slide" aria-label="Add slide"><i data-i="Plus"></i></button></div>
+  <div id="slides" class="scroll"></div><div id="layers" class="scroll" hidden></div>
+  <div class="dock"><button id="open-file" class="outlined" aria-label="Open HTML file"><i data-i="FolderOpen"></i>Open HTML</button><button id="new" title="New from template" aria-label="New project"><i data-i="FilePlus"></i></button></div>
+ </aside>
+ <section id="stage">
+  <div class="bar" id="tools">
+   <button id="railBtn" class="icon" title="Toggle slides" aria-label="Open slides"><i data-i="PanelLeft"></i></button>
+   <button id="undo" class="icon" title="Undo (⌘Z)" aria-label="Undo"><i data-i="Undo2"></i></button><button id="redo" class="icon" title="Redo (⇧⌘Z)" aria-label="Redo"><i data-i="Redo2"></i></button>
+   <span class="divider"></span>
+   <button class="icon" aria-label="Select mode" title="Select (V)" data-mode="select"><i data-i="MousePointer2"></i></button>
+   <button class="icon" aria-label="Text mode" title="Edit text (T)" data-mode="text"><i data-i="Type"></i></button>
+   <button class="icon" aria-label="Move mode" title="Move (M)" data-mode="move"><i data-i="Move"></i></button>
+   <button aria-label="Insert" id="insert" title="Insert an element (I)"><i data-i="Plus"></i><span>Insert</span><i data-i="ChevronDown"></i></button>
+   <div class="spacer"></div>
+   <label class="preset"><i data-i="Monitor"></i><span id="shape">16:9</span><i data-i="ChevronDown"></i><select id="preset" aria-label="Canvas size"><option>16:9</option><option>4:3</option><option>Page</option><option>Tablet</option><option>Phone</option></select></label>
+   <button id="focus" class="icon" title="Focus canvas (F)" aria-label="Toggle focus"><i data-i="Maximize"></i></button>
+   <button id="inspBtn" class="icon" title="Toggle properties" aria-label="Open inspector"><i data-i="PanelRight"></i></button>
+  </div>
+  <div id="workspace">
+   <section id="visual">
+    <div id="viewport"><div id="desk"><div id="canvas-frame-wrap"><iframe title="Editable document" id="editor-frame" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe><div id="box" hidden><b></b><b></b><b></b><b></b></div></div></div></div>
+    <div id="below">
+     <button id="previous" class="icon" title="Previous slide" aria-label="Previous slide"><i data-i="ChevronLeft"></i></button><span id="pageNo"></span><button id="next" class="icon" title="Next slide" aria-label="Next slide"><i data-i="ChevronRight"></i></button>
+     <div class="spacer"></div>
+     <button aria-label="Speaker notes" id="notes" title="Speaker notes"><i data-i="NotebookPen"></i><span>Notes</span></button>
+     <span class="divider"></span><button id="minus" class="icon" title="Zoom out" aria-label="Zoom out"><i data-i="Minus"></i></button>
+     <label class="preset" id="ztext"><span id="scale">Fit</span><i data-i="ChevronDown"></i><select id="zoom" aria-label="Canvas zoom"><option value="fit">Fit</option><option value=".25">25%</option><option value="0.5">50%</option><option value=".75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
+     <button id="plus" class="icon" title="Zoom in" aria-label="Zoom in"><i data-i="Plus"></i></button>
+    </div>
+   </section>
+   <section id="code" hidden><div class="codehead"><i data-i="Code2"></i>HTML<div class="spacer"></div><button id="find" title="Find and replace"><i data-i="Search"></i></button><button id="apply" class="outlined">Apply source</button></div><div id="editor"></div><div class="codefoot" id="assetInfo"></div></section>
+  </div>
+ </section>
+ <aside id="inspector" aria-label="Element inspector"><div class="bar"><button data-tab="design">Design</button><button data-tab="page">Page</button><div class="spacer"></div><button class="icon" id="inspectMenu" title="Element actions" aria-label="Element actions"><i data-i="Ellipsis"></i></button></div><div id="fields" class="scroll"></div></aside>
+ <button id="shade" aria-label="Close panel"></button>
+</main>
+<footer>
+ <i data-i="HardDrive"></i><span id="save-state" role="status">Local file</span><span class="divider"></span><span id="stats"></span>
+ <div class="spacer"></div><button id="history" title="Local version history"><i data-i="History"></i><span>History</span></button><button id="run" aria-label="Run interactive preview" title="Run interactive HTML in isolation"><i data-i="Code2"></i><span>Run HTML</span></button><button id="help" aria-label="Open help" title="Help and shortcuts (?)"><i data-i="CircleHelp"></i></button>
+</footer>
+<input type="file" id="file-input" accept=".html,.htm,text/html" hidden><input type="file" id="photo" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+<div id="toast" hidden aria-live="polite"></div><div id="drop" hidden>Drop your HTML file to open it</div>
+<dialog id="modal" aria-labelledby="heading"></dialog><dialog id="menu" aria-label="Actions"></dialog>
+<div id="recovery" hidden>Unsaved work is available<button id="recover" class="primary">Recover draft</button><button id="discard">Discard</button></div>
+<dialog id="show" aria-labelledby="showName"><div class="bar"><strong id="showName"></strong><div class="spacer"></div><button id="runScripts">Run scripts</button><button id="talk" title="Show speaker notes" aria-label="Show speaker notes"><i data-i="NotebookPen"></i></button><button id="full" aria-label="Fullscreen"><i data-i="Maximize"></i></button><button id="exit" aria-label="Close preview"><i data-i="X"></i></button></div><div id="screen"></div><div id="talkText" hidden></div><div id="transport"><button id="back" aria-label="Previous"><i data-i="ChevronLeft"></i></button><span id="counter"></span><button id="forward" aria-label="Next"><i data-i="ChevronRight"></i></button></div></dialog>
+<!--bundle-->
+</body>
+</html>

@@ -1,12 +1,10 @@
 {
-  "name": "HTML Forge",
-  "short_name": "HTML Forge",
-  "description": "A private-by-default visual editor for HTML slide decks.",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#100e0b",
-  "theme_color": "#18140f",
-  "icons": [
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
-  ]
+  "name":"HTML Forge",
+  "short_name":"HTML Forge",
+  "description":"Visual editing for HTML documents and slide decks.",
+  "start_url":"/",
+  "display":"standalone",
+  "background_color":"#191a1e",
+  "theme_color":"#191a1e",
+  "icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}]
 }
